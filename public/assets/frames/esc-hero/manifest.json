@@ -1,0 +1,14 @@
+{
+  "source": "Video ESC 02.mp4",
+  "durationSeconds": 9.833333,
+  "fps": 30,
+  "frameCount": 295,
+  "width": 1280,
+  "height": 720,
+  "mobileWidth": 720,
+  "mobileHeight": 1280,
+  "format": "webp",
+  "quality": 80,
+  "desktopFramePath": "assets/frames/esc-hero/frame-{n}.webp",
+  "mobileFramePath": "assets/frames/esc-hero/mobile/frame-{n}.webp"
+}

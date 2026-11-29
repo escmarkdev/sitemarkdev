@@ -1674,6 +1674,7 @@
             50% { box-shadow: 0 4px 25px rgba(37, 211, 102, 0.7); }
         }
     </style>
+    <link rel="stylesheet" href="assets/css/cinematic-hero.css?v=11">
 </head>
 <body>
     <!-- Loader -->
@@ -1732,7 +1733,33 @@
     </nav>
 
     <!-- Hero Section -->
-<section class="hero" id="inicio"><div class="hero-content"><div class="hero-badge">Tecnologia • Estratégia • Criatividade</div><h1>Transformamos ideias em<br><span class="gradient-text">soluções digitais que impulsionam negócios.</span></h1><p>Unimos tecnologia, estratégia e criatividade para desenvolver soluções digitais, fortalecer marcas e criar experiências que conectam empresas às oportunidades do futuro. Da concepção à implementação, ajudamos empreendedores e empresas a transformar desafios em projetos digitais.</p><div class="hero-buttons"><a href="#servicos" class="btn-primary">Conheça nossas soluções <i class="fas fa-arrow-right"></i></a><a href="#briefing" class="btn-secondary">Solicite um orçamento <i class="fas fa-arrow-right"></i></a></div></div></section>
+<section class="hero cinematic-hero" id="inicio" data-cinematic-hero aria-label="Apresentação cinematográfica da ESC">
+    <div class="cinematic-stage">
+        <img class="cinematic-poster" src="assets/frames/esc-hero/poster.webp" alt="" aria-hidden="true">
+        <canvas class="cinematic-canvas" aria-hidden="true"></canvas>
+        <div class="cinematic-scrim"></div>
+        <div class="cinematic-content">
+            <div class="cinematic-copy">
+                <span class="cinematic-eyebrow">ESC Sistemas &amp; Comunicação</span>
+                <h1 id="cinematicTitle">Ideias que <span>transformam.</span></h1>
+                <p id="cinematicDescription">Toda grande mudança começa com uma ideia. A ESC conecta visão, estratégia e tecnologia para transformar possibilidades em projetos reais.</p>
+                <div class="cinematic-actions">
+                    <a href="#servicos">Explore nossas soluções <i class="fas fa-arrow-right"></i></a>
+                    <a href="#briefing">Fale com a ESC</a>
+                </div>
+            </div>
+            <div class="cinematic-brand" id="cinematicBrand" aria-hidden="true">
+                <img src="assets/images/logo_nova.png" alt="">
+                <span>Tecnologia • Estratégia • Criatividade</span>
+            </div>
+            <div class="cinematic-bottom">
+                <span class="scene-number" id="cinematicScene">01 / 05</span>
+                <span>Role para acompanhar</span>
+                <div class="cinematic-progress" aria-hidden="true"><span id="cinematicProgress"></span></div>
+            </div>
+        </div>
+    </div>
+</section>
 
     <!-- Services Section -->
 <section id="servicos" class="parallax-section" data-speed="-0.05"><div class="section-header animate-on-scroll"><span class="section-tag">Nossas Soluções</span><h2>Soluções completas para o seu negócio.</h2><p>Tecnologia, marketing e design trabalhando juntos para transformar desafios empresariais em oportunidades de crescimento.</p></div><div class="services-grid stagger-children">
@@ -2326,5 +2353,6 @@
         updateScrollSpy();
         loadDynamicContent();
     </script>
+    <script src="assets/js/cinematic-hero.js?v=10"></script>
 </body>
 </html>
