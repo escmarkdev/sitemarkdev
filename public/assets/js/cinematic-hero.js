@@ -9,7 +9,6 @@
   const ctx = canvas && canvas.getContext('2d');
   const title = hero.querySelector('#cinematicTitle');
   const description = hero.querySelector('#cinematicDescription');
-  const brand = hero.querySelector('#cinematicBrand');
   const sceneNumber = hero.querySelector('#cinematicScene');
   const progressBar = hero.querySelector('#cinematicProgress');
   const mobile = window.matchMedia('(max-width: 768px)').matches;
@@ -73,7 +72,6 @@
       }, 160);
     }
     if (sceneNumber) sceneNumber.textContent = String(index + 1).padStart(2, '0') + ' / 05';
-    if (brand) brand.classList.toggle('is-visible', index === 4);
   }
 
   function getProgress() {
