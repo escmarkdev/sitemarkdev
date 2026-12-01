@@ -6,6 +6,7 @@ create table if not exists testimonials (
   text text not null,
   rating integer default 5,
   avatar_initials text,
+  social_url text,
   created_at timestamp default now()
 );
 

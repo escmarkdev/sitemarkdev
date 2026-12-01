@@ -769,21 +769,24 @@
 
         /* Testimonials */
         .testimonials-container {
-            max-width: 1000px;
+            max-width: 1200px;
             margin: 0 auto;
             position: relative;
         }
         .testimonial-slider {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 1.5rem;
-            padding: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+            justify-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
         }
         .testimonial-card {
+            width: 100%;
+            max-width: 250px;
             background: #fff;
             border: 1px solid var(--glass-border);
             border-radius: 8px;
-            padding: 2.5rem 2rem;
+            padding: 1.25rem 1rem;
             text-align: center;
             position: relative;
         }
@@ -791,52 +794,75 @@
             .testimonial-slider {
                 grid-template-columns: 1fr;
             }
+            .testimonial-card {
+                max-width: min(100%, 420px);
+            }
         }
         .testimonial-quote {
-            font-size: 3rem;
+            font-size: 2rem;
             color: var(--primary);
             opacity: 0.15;
             position: absolute;
-            top: 1.5rem;
-            left: 2rem;
+            top: 0.75rem;
+            left: 1rem;
         }
         .testimonial-text {
-            font-size: 1.2rem;
+            font-size: 0.95rem;
             font-style: italic;
             color: var(--text);
-            margin-bottom: 2rem;
-            line-height: 1.8;
+            margin-bottom: 1rem;
+            line-height: 1.55;
         }
         .testimonial-author {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 1rem;
+            gap: 0.65rem;
         }
         .testimonial-avatar {
-            width: 60px;
-            height: 60px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             background: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 700;
-            font-size: 1.2rem;
+            font-size: 0.95rem;
             color: #fff;
+            flex-shrink: 0;
         }
         .testimonial-info h4 {
-            font-size: 1.1rem;
-            margin-bottom: 0.2rem;
+            font-size: 0.95rem;
+            margin-bottom: 0.15rem;
             color: var(--secondary);
         }
         .testimonial-info p {
-            font-size: 0.85rem;
+            font-size: 0.75rem;
             color: var(--text-muted);
         }
         .testimonial-stars {
             color: #fbbf24;
-            margin-top: 0.5rem;
+            margin-top: 0.3rem;
+            font-size: 0.8rem;
+        }
+        .testimonial-social-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.7rem;
+            padding: 0.4rem 0.65rem;
+            border: 1px solid rgba(236, 28, 125, 0.2);
+            border-radius: 999px;
+            color: var(--primary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .testimonial-social-link:hover {
+            background: var(--primary);
+            color: #fff;
         }
 
 
@@ -2092,11 +2118,41 @@
         // Testimonials
         const testimonialSlider = document.getElementById('testimonialSlider');
 
+        function safeTestimonialSocialUrl(value) {
+            try {
+                const url = new URL(String(value || '').trim());
+                return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+            } catch {
+                return '';
+            }
+        }
+
+        function escapeTestimonialAttribute(value) {
+            return String(value).replace(/[&"<>']/g, char => ({
+                '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;', "'": '&#39;'
+            })[char]);
+        }
+
+        function testimonialSocialIcon(value) {
+            const host = new URL(value).hostname.toLowerCase();
+            if (host.includes('instagram.com')) return 'fab fa-instagram';
+            if (host.includes('linkedin.com')) return 'fab fa-linkedin-in';
+            if (host.includes('facebook.com')) return 'fab fa-facebook-f';
+            if (host.includes('tiktok.com')) return 'fab fa-tiktok';
+            if (host.includes('youtube.com') || host.includes('youtu.be')) return 'fab fa-youtube';
+            if (host.includes('x.com') || host.includes('twitter.com')) return 'fab fa-x-twitter';
+            return 'fas fa-external-link-alt';
+        }
+
         function renderTestimonialCards(items) {
             if (!items || items.length === 0) { testimonialSlider.innerHTML = '<div class="testimonial-card" style="grid-column:1/-1;text-align:center;"><p class="testimonial-text">Estamos preparando este espaço para apresentar experiências e avaliações reais de nossos clientes.</p></div>'; return; }
             testimonialSlider.innerHTML = items.map(t => {
                 const rating = parseInt(t.rating) || 5;
                 const stars = '<i class="fas fa-star"></i>'.repeat(rating) + (rating < 5 ? '<i class="fas fa-star" style="opacity:0.3"></i>'.repeat(5 - rating) : '');
+                const socialUrl = safeTestimonialSocialUrl(t.social_url);
+                const socialLink = socialUrl
+                    ? `<a class="testimonial-social-link" href="${escapeTestimonialAttribute(socialUrl)}" target="_blank" rel="noopener noreferrer"><i class="${testimonialSocialIcon(socialUrl)}"></i><span>Ver perfil</span></a>`
+                    : '';
                 return `
                     <div class="testimonial-card">
                         <i class="fas fa-quote-left testimonial-quote"></i>
@@ -2109,6 +2165,7 @@
                                 <div class="testimonial-stars">${stars}</div>
                             </div>
                         </div>
+                        ${socialLink}
                     </div>
                 `;
             }).join('');

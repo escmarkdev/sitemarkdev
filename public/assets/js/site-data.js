@@ -287,20 +287,42 @@ const SiteData = {
     const seenIds = new Set();
 
     for (const item of local) {
-      merged.push(item);
+      const serverItem = (rows || []).find(r => r.id === item.id);
+      const mergedItem = {
+        ...item,
+        social_url: item.social_url !== undefined ? item.social_url : (serverItem?.social_url || null)
+      };
+      merged.push(mergedItem);
       seenIds.add(item.id);
       if (item.id && item.id.startsWith('seed-')) continue;
       if (supabaseIds.has(item.id)) {
-        try { await supabase.patch('testimonials', { name: item.name, company: item.company, text: item.text, rating: item.rating, avatar_initials: item.avatar_initials }, 'id', item.id); } catch {}
+        const update = {
+          name: item.name,
+          company: item.company,
+          text: item.text,
+          rating: item.rating,
+          avatar_initials: item.avatar_initials
+        };
+        // Preserve links already saved in Supabase when an older browser cache has no social_url field.
+        if (item.social_url !== undefined) update.social_url = item.social_url || null;
+        try { await supabase.patch('testimonials', update, 'id', item.id); } catch {}
       } else {
-        try { await supabase.post('testimonials', { ...item }); } catch {}
+        try { await supabase.post('testimonials', { ...mergedItem }); } catch {}
       }
     }
 
     if (rows && rows.length) {
       for (const r of rows) {
         if (!seenIds.has(r.id)) {
-          merged.push({ id: r.id, name: r.name, company: r.company, text: r.text, rating: r.rating, avatar_initials: r.avatar_initials });
+          merged.push({
+            id: r.id,
+            name: r.name,
+            company: r.company,
+            text: r.text,
+            rating: r.rating,
+            avatar_initials: r.avatar_initials,
+            social_url: r.social_url || null
+          });
           seenIds.add(r.id);
         }
       }

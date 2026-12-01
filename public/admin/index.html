@@ -594,6 +594,11 @@
                 <input type="text" id="testimonialCompany" placeholder="Ex: CEO, TechNova">
             </div>
             <div class="form-group">
+                <label>Link da Rede Social</label>
+                <input type="url" id="testimonialSocialUrl" placeholder="https://instagram.com/perfil">
+                <small style="display:block;color:var(--text-muted);font-size:0.8rem;margin-top:0.35rem;">Link público do Instagram, LinkedIn ou outra rede da pessoa ou empresa.</small>
+            </div>
+            <div class="form-group">
                 <label>Depoimento</label>
                 <textarea id="testimonialText" rows="4" placeholder="Texto do depoimento..."></textarea>
             </div>
@@ -1062,6 +1067,21 @@
         }
 
         // Testimonials CRUD
+        function safeTestimonialSocialUrl(value) {
+            try {
+                const url = new URL(String(value || '').trim());
+                return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+            } catch {
+                return '';
+            }
+        }
+
+        function escapeTestimonialAttribute(value) {
+            return String(value).replace(/[&"<>']/g, char => ({
+                '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;', "'": '&#39;'
+            })[char]);
+        }
+
         async function loadTestimonials() {
             const items = await SiteData.sbGetTestimonials();
             const container = document.getElementById('testimonialsList');
@@ -1069,7 +1089,12 @@
                 container.innerHTML = '<div class="card"><div class="empty-state"><i class="fas fa-comment-dots"></i><p>Nenhum depoimento cadastrado. Clique em "Novo Depoimento" para adicionar.</p></div></div>';
                 return;
             }
-            container.innerHTML = '<div class="item-grid">' + items.map(t => `
+            container.innerHTML = '<div class="item-grid">' + items.map(t => {
+                const socialUrl = safeTestimonialSocialUrl(t.social_url);
+                const socialLink = socialUrl
+                    ? `<a href="${escapeTestimonialAttribute(socialUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.4rem;margin-top:0.65rem;color:var(--primary);font-size:0.82rem;text-decoration:none;"><i class="fas fa-external-link-alt"></i> Ver rede social</a>`
+                    : '';
+                return `
                 <div class="item-card">
                     <div class="body">
                         <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.8rem;">
@@ -1077,6 +1102,7 @@
                             <div>
                                 <h4 style="margin:0;">${t.name}</h4>
                                 <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">${t.company || ''}</p>
+                                ${socialLink}
                             </div>
                         </div>
                         <p style="font-style:italic;color:var(--text);line-height:1.6;">"${t.text}"</p>
@@ -1087,13 +1113,15 @@
                         <button class="btn btn-danger btn-sm" onclick="deleteTestimonial('${t.id}')"><i class="fas fa-trash"></i> Excluir</button>
                     </div>
                 </div>
-            `).join('') + '</div>';
+                `;
+            }).join('') + '</div>';
         }
 
         function openTestimonialModal(data) {
             document.getElementById('testimonialEditId').value = data?.id || '';
             document.getElementById('testimonialName').value = data?.name || '';
             document.getElementById('testimonialCompany').value = data?.company || '';
+            document.getElementById('testimonialSocialUrl').value = data?.social_url || '';
             document.getElementById('testimonialText').value = data?.text || '';
             document.getElementById('testimonialRating').value = data?.rating || '5';
             document.getElementById('testimonialInitials').value = data?.avatar_initials || '';
@@ -1112,9 +1140,16 @@
         }
 
         async function saveTestimonial() {
+            const socialInput = document.getElementById('testimonialSocialUrl').value.trim();
+            const socialUrl = safeTestimonialSocialUrl(socialInput);
+            if (socialInput && !socialUrl) {
+                toast('Link inválido', 'Informe o endereço completo da rede social, começando com https://.');
+                return;
+            }
             const data = {
                 name: document.getElementById('testimonialName').value,
                 company: document.getElementById('testimonialCompany').value,
+                social_url: socialUrl || null,
                 text: document.getElementById('testimonialText').value,
                 rating: document.getElementById('testimonialRating').value,
                 avatar_initials: document.getElementById('testimonialInitials').value
